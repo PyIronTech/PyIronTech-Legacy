@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Market Chaos</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+* {
+    font-family: 'VT323', monospace;
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #020202;
+    color: #00ff88;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+#game {
+    width: 700px;
+    border: 3px solid #00ff88;
+    padding: 20px;
+    box-shadow: 0 0 25px #00ff88;
+}
+
+h1 {
+    text-align: center;
+}
+
+#balance {
+    font-size: 24px;
+    margin-bottom: 20px;
+}
+
+.company {
+    border: 2px solid #00ff88;
+    padding: 10px;
+    margin-bottom: 15px;
+}
+
+canvas {
+    width: 100%;
+    height: 80px;
+    background: black;
+    margin: 8px 0;
+}
+
+button {
+    background: black;
+    color: #00ff88;
+    border: 2px solid #00ff88;
+    padding: 6px 14px;
+    cursor: pointer;
+    margin-right: 10px;
+}
+
+button:hover {
+    box-shadow: 0 0 10px #00ff88;
+}
+
+#ending {
+    text-align: center;
+    font-size: 28px;
+    margin-top: 20px;
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+    <h1>📈 MARKET CHAOS</h1>
+    <div id="balance">$500</div>
+    <div id="companies"></div>
+    <div id="ending"></div>
+</div>
+
+<script>
+let balance = 500;
+let gameOver = false;
+
+const companies = [
+    { name: "ByteWorks", price: 50, shares: 0, history: [] },
+    { name: "NeonLabs", price: 30, shares: 0, history: [] },
+    { name: "QuantumCo", price: 80, shares: 0, history: [] }
+];
+
+const balanceEl = document.getElementById("balance");
+const companiesEl = document.getElementById("companies");
+const endingEl = document.getElementById("ending");
+
+function drawGraph(canvas, history) {
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (history.length < 2) return;
+
+    const max = Math.max(...history);
+    const min = Math.min(...history);
+    const range = max - min || 1;
+
+    ctx.strokeStyle = "#00ff88";
+    ctx.beginPath();
+
+    history.forEach((p, i) => {
+        const x = (i / (history.length - 1)) * canvas.width;
+        const y = canvas.height - ((p - min) / range) * canvas.height;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    });
+
+    ctx.stroke();
+}
+
+function render() {
+    balanceEl.textContent = `$${balance.toFixed(2)}`;
+    companiesEl.innerHTML = "";
+
+    companies.forEach((c, i) => {
+        const div = document.createElement("div");
+        div.className = "company";
+
+        const canvas = document.createElement("canvas");
+        canvas.width = 640;
+        canvas.height = 80;
+
+        div.innerHTML = `
+            <h2>${c.name}</h2>
+            Price: $${c.price.toFixed(2)}<br>
+            Shares owned: ${c.shares}<br>
+        `;
+
+        div.appendChild(canvas);
+
+        div.innerHTML += `
+            <button onclick="buy(${i})">BUY</button>
+            <button onclick="sell(${i})">SELL</button>
+        `;
+
+        companiesEl.appendChild(div);
+        drawGraph(canvas, c.history);
+    });
+}
+
+function buy(i) {
+    if (gameOver) return;
+    const c = companies[i];
+    if (balance >= c.price) {
+        balance -= c.price;
+        c.shares++;
+        render();
+    }
+}
+
+function sell(i) {
+    if (gameOver) return;
+    const c = companies[i];
+    if (c.shares > 0) {
+        balance += c.price;
+        c.shares--;
+        render();
+    }
+}
+
+function updatePrices() {
+    if (gameOver) return;
+
+    companies.forEach(c => {
+        c.history.push(c.price);
+        if (c.history.length > 40) c.history.shift();
+
+        let change = (Math.random() - 0.5) * 10;
+        c.price += change;
+
+        if (Math.random() < 0.05) c.price *= 0.7;
+        if (Math.random() < 0.05) c.price *= 1.4;
+
+        if (c.price < 1) c.price = 1;
+    });
+
+    checkEndings();
+    render();
+}
+
+function checkEndings() {
+    const totalValue =
+        balance +
+        companies.reduce((sum, c) => sum + c.shares * c.price, 0);
+
+    if (totalValue >= 5000)
+        endGame("🏆 YOU BEAT THE MARKET<br>Wall Street hates you.");
+
+    if (balance <= 0 && companies.every(c => c.shares === 0))
+        endGame("💀 BANKRUPT<br>The market took everything.");
+
+    const invested = companies.filter(c => c.shares > 0);
+    if (invested.length === 1 && invested[0].price < 10)
+        endGame("😈 YOLO FAILED<br>Diversification left the chat.");
+
+    if (totalValue >= 1500 && companies.every(c => c.price > 20))
+        endGame("🧠 SMART INVESTOR<br>Slow money is real money.");
+}
+
+function endGame(text) {
+    gameOver = true;
+    endingEl.innerHTML = text;
+    endingEl.style.display = "block";
+}
+
+render();
+setInterval(updatePrices, 2000);
+</script>
+
+</body>
+</html>

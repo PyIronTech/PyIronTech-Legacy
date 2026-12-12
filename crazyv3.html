@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DO NOT TOUCH</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+* {
+    box-sizing: border-box;
+    font-family: 'VT323', monospace;
+}
+
+body {
+    margin: 0;
+    height: 100vh;
+    background: #020202;
+    color: #00ff88;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+/* VHS scanlines */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+        to bottom,
+        rgba(255,255,255,0.04),
+        rgba(255,255,255,0.04) 1px,
+        transparent 2px
+    );
+    pointer-events: none;
+    animation: flicker 0.12s infinite;
+}
+
+@keyframes flicker {
+    0% { opacity: 0.8; }
+    50% { opacity: 1; }
+    100% { opacity: 0.85; }
+}
+
+#container {
+    text-align: center;
+    z-index: 2;
+}
+
+#message {
+    font-size: 34px;
+    margin-bottom: 15px;
+    text-shadow: 0 0 6px #00ff88;
+}
+
+#sub {
+    font-size: 18px;
+    opacity: 0.7;
+    margin-bottom: 30px;
+}
+
+#btn {
+    padding: 22px 55px;
+    font-size: 36px;
+    color: #00ff88;
+    background: black;
+    border: 3px solid #00ff88;
+    cursor: pointer;
+    box-shadow: 0 0 12px #00ff88;
+}
+
+#btn:hover {
+    box-shadow: 0 0 30px #00ff88;
+}
+
+/* effects */
+.shake {
+    animation: shake 0.15s;
+}
+
+@keyframes shake {
+    0% { transform: translate(0); }
+    25% { transform: translate(-6px, 4px); }
+    50% { transform: translate(6px, -4px); }
+    75% { transform: translate(-4px, -6px); }
+    100% { transform: translate(0); }
+}
+
+.glitch {
+    animation: glitch 0.2s infinite;
+}
+
+@keyframes glitch {
+    0% { filter: hue-rotate(0deg) contrast(1); }
+    50% { filter: hue-rotate(120deg) contrast(1.5); }
+    100% { filter: hue-rotate(0deg) contrast(1); }
+}
+
+.hidden {
+    display: none;
+}
+
+/* Fake popup */
+#popup {
+    position: fixed;
+    width: 420px;
+    max-width: 90%;
+    background: black;
+    border: 2px solid #00ff88;
+    box-shadow: 0 0 25px #00ff88;
+    padding: 20px;
+    text-align: center;
+    z-index: 999;
+}
+
+/* === SCAM ENDING UI === */
+#scamLink {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    font-size: 14px;
+    background: #00ff00;
+    color: black;
+    padding: 6px 10px;
+    font-family: monospace;
+    box-shadow: 0 0 10px #00ff00;
+    z-index: 10000;
+}
+
+#scamClick {
+    text-decoration: underline;
+    cursor: pointer;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div id="container">
+    <div id="message">DO NOT TOUCH THE BUTTON</div>
+    <div id="sub">this is a bad idea.</div>
+    <button id="btn">DO NOT TOUCH</button>
+</div>
+
+<div id="popup" class="hidden">
+    <div id="popup-title">INCOMING MESSAGE</div>
+    <div id="popup-text"></div>
+    <button id="popup-btn">OK</button>
+</div>
+
+<!-- SCAM ENDING -->
+<div id="scamLink" class="hidden">
+    Totally not a scam website!<br>
+    <span id="scamClick">Click here for FREE MONEY</span>
+</div>
+
+<script>
+let presses = 0;
+let resisted = true;
+
+const messages = [
+    "I told you not to.",
+    "You’re still doing this?",
+    "That was unnecessary.",
+    "Please stop.",
+    "This is getting uncomfortable.",
+    "Something is reacting.",
+    "It noticed you.",
+    "You weren’t supposed to keep going.",
+    "Why can’t you stop?"
+];
+
+const temptations = [
+    "Just one more.",
+    "You already failed.",
+    "It doesn’t matter now.",
+    "Press it again.",
+    "You’re curious. It’s fine."
+];
+
+const fakeThreats = [
+    "📧 NEW EMAIL\nFrom: Mom\n\nSon… don’t do it.",
+    "⚠ SYSTEM NOTICE\nUnusual curiosity detected.",
+    "📼 VHS LOG\nSubject ignored warnings.",
+    "📧 NEW EMAIL\nFrom: Unknown\n\nYou were warned."
+];
+
+const btn = document.getElementById("btn");
+const msg = document.getElementById("message");
+const sub = document.getElementById("sub");
+const popup = document.getElementById("popup");
+const popupText = document.getElementById("popup-text");
+const popupBtn = document.getElementById("popup-btn");
+
+const scamLink = document.getElementById("scamLink");
+const scamClick = document.getElementById("scamClick");
+
+function showPopup() {
+    popupText.textContent =
+        fakeThreats[Math.floor(Math.random() * fakeThreats.length)];
+    popup.classList.remove("hidden");
+    document.body.classList.add("glitch");
+}
+
+popupBtn.onclick = () => {
+    popup.classList.add("hidden");
+    document.body.classList.remove("glitch");
+};
+
+btn.onclick = () => {
+    presses++;
+    resisted = false;
+
+    msg.textContent = messages[Math.floor(Math.random() * messages.length)];
+    sub.textContent = temptations[Math.floor(Math.random() * temptations.length)];
+
+    document.body.classList.add("shake", "glitch");
+    setTimeout(() => {
+        document.body.classList.remove("shake", "glitch");
+    }, 200);
+
+    btn.style.position = "absolute";
+    btn.style.left = Math.random() * (window.innerWidth - 220) + "px";
+    btn.style.top = Math.random() * (window.innerHeight - 120) + "px";
+
+    if (Math.random() < 0.45) showPopup();
+
+    if (presses === 5) {
+        btn.textContent = "STOP";
+        sub.textContent = "last warning.";
+    }
+
+    if (presses === 10) {
+        msg.textContent = "RECORDING STARTED";
+        sub.textContent = "smile.";
+    }
+
+    if (presses === 12) {
+        scamLink.classList.remove("hidden");
+    }
+
+    if (presses === 15) {
+        msg.textContent = "YOU FAILED";
+        sub.textContent = "you couldn’t resist.";
+        btn.textContent = "GAME OVER";
+        btn.disabled = true;
+        btn.style.opacity = "0.25";
+    }
+};
+
+/* Scam ending corruption */
+scamClick.onclick = () => {
+    document.body.innerHTML = "";
+    document.body.style.background = "black";
+    document.body.style.color = "#00ff00";
+    document.body.style.fontFamily = "monospace";
+
+    let data = "";
+
+    setInterval(() => {
+        data += Math.random() > 0.5 ? "1" : "0";
+        document.body.innerText = data.slice(-5000);
+    }, 10);
+
+    setTimeout(() => {
+        document.body.innerHTML += `
+        <div style="
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 32px;
+            text-align: center;
+        ">
+        FeLl f0r 0u1 sc9m,<br>D1dn't y0u?
+        </div>`;
+    }, 2000);
+};
+
+/* Secret ending: resisting */
+setTimeout(() => {
+    if (resisted) {
+        msg.textContent = "…you didn’t touch it.";
+        sub.textContent = "most people do.";
+        btn.classList.add("hidden");
+    }
+}, 120000);
+</script>
+
+</body>
+</html>
